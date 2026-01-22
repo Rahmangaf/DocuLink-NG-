@@ -1,10 +1,11 @@
+
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
-interface RequestCompletedProps {
-    onBack: () => void;
-}
+export const RequestCompleted: React.FC = () => {
+    const navigate = useNavigate();
+    const onBack = () => navigate('/app/requests');
 
-export const RequestCompleted: React.FC<RequestCompletedProps> = ({ onBack }) => {
     return (
         <div className="max-w-4xl mx-auto px-4 py-12">
             <div className="text-xs text-gray-500 mb-8 space-x-2">

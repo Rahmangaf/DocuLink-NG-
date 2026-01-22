@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { LandingPage } from './components/LandingPage';
 import { UserDashboard } from './components/UserDashboard';
@@ -12,87 +14,76 @@ import { UserRequestDetails } from './components/UserRequestDetails';
 import { AdminRequestDetails } from './components/AdminRequestDetails';
 import { RequestCompleted } from './components/RequestCompleted';
 import { DashboardLayout } from './components/DashboardLayout';
-import { ViewState } from './types';
+import { PrivateRoute } from './components/PrivateRoute';
+import { useAppStore } from './store/useAppStore';
 
-function App() {
-  const [currentView, setView] = useState<ViewState>('landing');
+const UserLayout = () => {
+  const currentView = 'dashboard'; // Placeholder for sidebar highlight logic
+  const setView = (v: any) => {}; // Placeholder
+  
+  return (
+    <DashboardLayout userType="user" currentView={currentView} setView={setView}>
+       <OutletContextWrapper />
+    </DashboardLayout>
+  );
+};
 
-  // Views that use the Sidebar Layout
-  const isUserDashboardView = [
-    'dashboard', 'my-requests', 'history', 'support', 'settings',
-    'new-request', 'shipment-instructions', 'user-request-details', 'request-completed'
-  ].includes(currentView);
-
-  const isAdminDashboardView = [
-    'admin-dashboard', 'admin-requests', 'admin-customers', 'admin-logistics', 'admin-liaison', 'admin-request-details'
-  ].includes(currentView);
-
-  const renderContent = () => {
-    switch (currentView) {
-      // Public Views
-      case 'landing':
-        return <LandingPage onGetStarted={() => setView('login')} />;
-      case 'login':
-        return <AuthPage view="login" setView={setView} onLogin={() => setView('dashboard')} onSignup={() => setView('signup')} />;
-      case 'signup':
-        return <AuthPage view="signup" setView={setView} onLogin={() => setView('login')} onSignup={() => setView('dashboard')} />;
-      
-      // Authenticated User Views
-      case 'dashboard':
-        return <UserDashboard onNewRequest={() => setView('new-request')} />;
-      case 'my-requests':
-        return <UserRequestsList onNewRequest={() => setView('new-request')} onViewDetails={(id) => {
-             if (id === 'REQ-2024-003' || id === 'DL-8821') setView('request-completed');
-             else setView('user-request-details');
-        }} />;
-      case 'history':
-        return <div className="p-12 text-center text-gray-500">History view placeholder</div>;
-      case 'support':
-        return <div className="p-12 text-center text-gray-500">Support Center placeholder</div>;
-      case 'new-request':
-        return <RequestWizard onComplete={() => setView('shipment-instructions')} onCancel={() => setView('dashboard')} />;
-      case 'shipment-instructions':
-        return <ShipmentInstructions onConfirm={() => setView('my-requests')} onLater={() => setView('dashboard')} />;
-      case 'user-request-details':
-        return <UserRequestDetails onBack={() => setView('my-requests')} />;
-      case 'request-completed':
-        return <RequestCompleted onBack={() => setView('my-requests')} />;
-      
-      // Admin Views
-      case 'admin-dashboard':
-        return <AdminDashboard onViewDetails={() => setView('admin-request-details')} />;
-      case 'admin-request-details':
-        return <AdminRequestDetails onBack={() => setView('admin-dashboard')} />;
-      
-      default:
-        // Fallback
-        if (isAdminDashboardView) return <div className="p-8">Admin Page Placeholder</div>;
-        return <LandingPage onGetStarted={() => setView('login')} />;
-    }
-  };
-
-  // Render Logic
-  if (isUserDashboardView || isAdminDashboardView) {
+const AdminLayout = () => {
     return (
-      <DashboardLayout 
-        userType={isAdminDashboardView ? 'admin' : 'user'} 
-        currentView={currentView} 
-        setView={setView}
-      >
-        {renderContent()}
-        <AiAssistant />
+      <DashboardLayout userType="admin" currentView="admin-dashboard" setView={() => {}}>
+         <OutletContextWrapper />
       </DashboardLayout>
     );
-  }
+};
+
+// Component to render Outlet inside Layout
+import { Outlet } from 'react-router-dom';
+const OutletContextWrapper = () => <Outlet />;
+
+function App() {
+  const user = useAppStore(state => state.user);
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
-      <Navbar currentView={currentView as any} setView={setView} />
-      <main>
-        {renderContent()}
-      </main>
-      <AiAssistant />
-    </div>
+    <BrowserRouter>
+      <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={
+            <>
+              <Navbar currentView="landing" setView={() => {}} />
+              <LandingPage onGetStarted={() => window.location.href = '/auth'} />
+            </>
+          } />
+          <Route path="/auth" element={<AuthPage />} />
+
+          {/* User Protected Routes */}
+          <Route path="/app" element={<PrivateRoute role="user" />}>
+            <Route element={<UserLayout />}>
+               <Route path="dashboard" element={<UserDashboard />} />
+               <Route path="requests" element={<UserRequestsList />} />
+               <Route path="requests/:id" element={<UserRequestDetails />} />
+               <Route path="completed/:id" element={<RequestCompleted />} />
+               <Route path="shipment/:id" element={<ShipmentInstructions />} />
+            </Route>
+            {/* Wizard outside the main dashboard layout for focus */}
+            <Route path="new-request/*" element={<RequestWizard />} />
+          </Route>
+
+          {/* Admin Protected Routes */}
+          <Route path="/admin" element={<PrivateRoute role="admin" />}>
+             <Route element={<AdminLayout />}>
+                <Route path="dashboard" element={<AdminDashboard />} />
+                <Route path="requests/:id" element={<AdminRequestDetails />} />
+             </Route>
+          </Route>
+
+          {/* Catch all */}
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+
+        <AiAssistant />
+      </div>
+    </BrowserRouter>
   );
 }
 

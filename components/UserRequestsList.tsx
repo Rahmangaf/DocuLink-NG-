@@ -1,13 +1,15 @@
+
 import React from 'react';
 import { MOCK_REQUESTS } from '../constants';
 import { Plus, FileText, ChevronRight, Clock } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-interface UserRequestsListProps {
-  onNewRequest: () => void;
-  onViewDetails: (id: string) => void;
-}
+export const UserRequestsList: React.FC = () => {
+  const navigate = useNavigate();
 
-export const UserRequestsList: React.FC<UserRequestsListProps> = ({ onNewRequest, onViewDetails }) => {
+  const onNewRequest = () => navigate('/app/new-request');
+  const onViewDetails = (id: string) => navigate(`/app/requests/${id}`);
+
   return (
     <div className="max-w-7xl mx-auto py-8">
       <div className="flex justify-between items-center mb-8">
@@ -72,7 +74,7 @@ export const UserRequestsList: React.FC<UserRequestsListProps> = ({ onNewRequest
                         </span>
                         <div className="flex items-center text-xs text-gray-500">
                              <Clock className="h-3 w-3 mr-1" />
-                             Est: {new Date(request.estimatedCompletion).toLocaleDateString()}
+                             Est: {new Date(request.timeline.estimatedCompletionDate).toLocaleDateString()}
                         </div>
                     </div>
                     <ChevronRight className="h-5 w-5 text-gray-300 group-hover:text-gray-500 transition-colors" />

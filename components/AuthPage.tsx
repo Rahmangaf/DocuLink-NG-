@@ -1,23 +1,36 @@
+
 import React, { useState } from 'react';
-import { ViewState } from '../types';
 import { FileText, Lock, Mail, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAppStore } from '../store/useAppStore';
 
-interface AuthPageProps {
-  onLogin: () => void;
-  onSignup: () => void;
-  view: 'login' | 'signup';
-  setView: (view: ViewState) => void;
-}
-
-export const AuthPage: React.FC<AuthPageProps> = ({ onLogin, onSignup, view, setView }) => {
+export const AuthPage: React.FC = () => {
+  const [view, setView] = useState<'login' | 'signup'>('login');
+  const [email, setEmail] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const login = useAppStore(state => state.login);
+  const navigate = useNavigate();
+
+  const handleAuth = () => {
+    if (!email) return;
+    
+    // Simple mock auth logic
+    const role = email.includes('admin') ? 'admin' : 'user';
+    login(email, role);
+    
+    if (role === 'admin') {
+        navigate('/admin/dashboard');
+    } else {
+        navigate('/app/dashboard');
+    }
+  };
 
   return (
     <div className="min-h-screen flex bg-white">
       {/* Left Content */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-12 lg:px-24 py-12">
         <div className="mb-10">
-           <div className="flex items-center gap-2 mb-8">
+           <div className="flex items-center gap-2 mb-8 cursor-pointer" onClick={() => navigate('/')}>
               <div className="bg-gray-900 text-white p-2 rounded-lg">
                 <FileText className="h-6 w-6" />
               </div>
@@ -55,27 +68,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLogin, onSignup, view, set
               </div>
               <input
                 type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 placeholder="name@example.com"
               />
             </div>
           </div>
-
-          {view === 'signup' && (
-             <div>
-               <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
-               <div className="flex">
-                 <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm font-medium">
-                   +234
-                 </span>
-                 <input
-                   type="tel"
-                   className="flex-1 block w-full px-3 py-3 border border-gray-300 rounded-r-lg focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                   placeholder="800 000 0000"
-                 />
-               </div>
-             </div>
-          )}
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
@@ -98,11 +97,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLogin, onSignup, view, set
           </div>
 
           <button
-            onClick={view === 'signup' ? onSignup : onLogin}
+            onClick={handleAuth}
             className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-[#0052CC] hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer"
           >
             {view === 'signup' ? 'Create Account' : 'Log In'}
           </button>
+          
+          {view === 'login' && (
+              <p className="text-center text-xs text-gray-400">Hint: Use 'admin@doculink.ng' for Admin View</p>
+          )}
 
           {view === 'signup' && (
             <div className="bg-gray-50 rounded-lg p-4 flex items-start gap-3 mt-4">
@@ -119,7 +122,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLogin, onSignup, view, set
         </div>
       </div>
 
-      {/* Right Content - Marketing/Illustration */}
+      {/* Right Content */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#F8FAFC] flex-col justify-center px-12 relative overflow-hidden">
         <div className="max-w-lg z-10 relative">
           <h2 className="text-4xl font-bold text-gray-900 mb-6 leading-tight">
@@ -129,16 +132,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLogin, onSignup, view, set
             We handle the Ministry of Education, MoFA, and Embassy processes for you. Track every step online with bank-grade security.
           </p>
           <div className="flex items-center gap-4">
+             {/* Avatars */}
             <div className="flex -space-x-2">
-              <img className="inline-block h-10 w-10 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=64&h=64" alt="" />
-              <img className="inline-block h-10 w-10 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=64&h=64" alt="" />
-              <img className="inline-block h-10 w-10 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=64&h=64" alt="" />
+               <div className="h-10 w-10 rounded-full bg-gray-300 ring-2 ring-white"></div>
+               <div className="h-10 w-10 rounded-full bg-gray-400 ring-2 ring-white"></div>
+               <div className="h-10 w-10 rounded-full bg-gray-500 ring-2 ring-white"></div>
             </div>
             <span className="text-sm font-medium text-gray-600">Trusted by 5,000+ Nigerians globally</span>
           </div>
         </div>
         
-        {/* Abstract shapes/map illustration placeholder */}
+        {/* Background Graphic */}
         <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none">
            <svg width="400" height="400" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
              <path fill="#0F172A" d="M44.7,-76.4C58.9,-69.2,71.8,-59.1,81.6,-46.6C91.4,-34.1,98.1,-19.2,95.8,-5.3C93.5,8.6,82.2,21.5,71.4,32.3C60.6,43.1,50.3,51.8,39,59.4C27.7,67,15.4,73.5,1.8,70.3C-11.8,67.1,-26.7,54.2,-40.4,43.6C-54.1,33,-66.6,24.7,-74.2,12.8C-81.8,0.9,-84.5,-14.6,-79.1,-28.4C-73.7,-42.2,-60.2,-54.3,-46.6,-61.8C-33,-69.3,-19.3,-72.2,-5.2,-72.3C8.9,-72.4,30.5,-83.6,44.7,-76.4Z" transform="translate(100 100)" />

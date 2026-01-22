@@ -1,11 +1,12 @@
+
 import React from 'react';
 import { Check, Truck, Building2, FileCheck, MessageCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-interface UserRequestDetailsProps {
-    onBack: () => void;
-}
+export const UserRequestDetails: React.FC = () => {
+    const navigate = useNavigate();
+    const onBack = () => navigate('/app/requests');
 
-export const UserRequestDetails: React.FC<UserRequestDetailsProps> = ({ onBack }) => {
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {/* Header */}
